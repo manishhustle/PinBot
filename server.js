@@ -1,9 +1,15 @@
+import { createClient } from '@supabase/supabase-js';
 import http from 'http';
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_KEY;
+
+const supabase = (supabaseUrl && supabaseKey) 
+  ? createClient(supabaseUrl, supabaseKey) 
+  : null;
 
 const server = http.createServer(async (req, res) => {
-  // Enable CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -14,7 +20,6 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Chat API endpoint
   if (req.method === 'POST' && req.url === '/api/chat') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
@@ -24,11 +29,10 @@ const server = http.createServer(async (req, res) => {
         
         if (!OPENROUTER_API_KEY) {
           res.writeHead(500, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: "OpenRouter API key is not configured on the server environment variables." }));
+          res.end(JSON.stringify({ error: "OpenRouter API key is not configured." }));
           return;
         }
 
-        // Call OpenRouter API using the universal free router model
         const aiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -56,6 +60,16 @@ const server = http.createServer(async (req, res) => {
 
         const reply = data.choices?.[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
 
+        if (supabase) {
+          const { error: dbError } = await supabase
+            .from('leads')
+            .insert([{ message, reply }]);
+          
+          if (dbError) {
+            console.error("Failed to save lead to Supabase:", dbError.message);
+          }
+        }
+
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ reply }));
 
@@ -67,9 +81,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Default health check route
   res.writeHead(200, { 'Content-Type': 'text/plain' });
-  res.end('PinBot AI Receptionist is running with OpenRouter!\n');
+  res.end('PinBot AI Receptionist is running with OpenRouter and Supabase!\n');
 });
 
 const PORT = process.env.PORT || 10000;
