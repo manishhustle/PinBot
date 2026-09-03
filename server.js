@@ -3,7 +3,7 @@ import http from 'http';
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
 const server = http.createServer(async (req, res) => {
-  // Enable CORS so your future frontend widget can talk to it
+  // Enable CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -24,19 +24,21 @@ const server = http.createServer(async (req, res) => {
         
         if (!OPENROUTER_API_KEY) {
           res.writeHead(500, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: "OpenRouter API key is not configured on the server." }));
+          res.end(JSON.stringify({ error: "OpenRouter API key is not configured on the server environment variables." }));
           return;
         }
 
-        // Call OpenRouter API
+        // Call OpenRouter API using the universal free router model
         const aiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://pinbot-server.onrender.com",
+            "X-Title": "PinBot AI Receptionist"
           },
           body: JSON.stringify({
-            model: "meta-llama/llama-3.8b-instruct:free", // Fast, free, or change to any model you like
+            model: "openrouter/free",
             messages: [
               { role: "system", content: "You are PinBot, a professional, 24/7 AI receptionist for local businesses. Your job is to politely greet customers, answer questions, and capture their contact info (name and phone/email) so the business owner can follow up." },
               { role: "user", content: message }
@@ -45,7 +47,14 @@ const server = http.createServer(async (req, res) => {
         });
 
         const data = await aiResponse.json();
-        const reply = data.choices?.[0]?.message?.content || "I'm sorry, I couldn't process that right now.";
+
+        if (!aiResponse.ok) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: data.error || "OpenRouter API error", details: data }));
+          return;
+        }
+
+        const reply = data.choices?.[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ reply }));
