@@ -9,7 +9,31 @@ app.get('/', (req, res) => {
 });
 
 app.post('/webhook', (req, res) => {
-  console.log('Received Vapi webhook event:', req.body);
+  const message = req.body.message;
+  
+  if (message && message.type === 'assistant-request') {
+    return res.json({
+      assistant: {
+        name: "PinBot Receptionist",
+        model: {
+          provider: "openai",
+          model: "gpt-4o-mini",
+          messages: [
+            {
+              role: "system",
+              content: "You are a professional 24/7 AI receptionist. Be helpful, concise, and polite."
+            }
+          ]
+        },
+        voice: {
+          provider: "11labs",
+          voiceId: "rachel"
+        }
+      }
+    });
+  }
+  
+  console.log('Received Vapi event:', req.body);
   res.status(200).json({ status: 'success' });
 });
 
