@@ -36,13 +36,26 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Chat API endpoint
-  if (req.method === 'POST' && req.url === '/api/chat') {
+  // Unified Chat & Voice API endpoint
+  if (req.method === 'POST' && (req.url === '/api/chat' || req.url === '/api/voice')) {
     let body = '';
     req.on('data', chunk => { body += chunk; });
     req.on('end', async () => {
       try {
-        const { message } = JSON.parse(body);
+        const payload = JSON.parse(body);
+        
+        // Support both direct chat format { message } and Vapi webhook format
+        let message = payload.message;
+        if (!message && payload.messages && payload.messages.length > 0) {
+          message = payload.messages[payload.messages.length - 1].content;
+        }
+        if (!message && payload.artifact?.transcript) {
+          message = payload.artifact.transcript;
+        }
+
+        if (!message) {
+          message = "Hello, I am calling for information.";
+        }
         
         if (!OPENROUTER_API_KEY) {
           res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -77,6 +90,7 @@ const server = http.createServer(async (req, res) => {
 
         const reply = data.choices?.[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
 
+        // Save conversation / lead to Supabase if configured
         if (supabase) {
           const { error: dbError } = await supabase
             .from('leads')
@@ -87,8 +101,12 @@ const server = http.createServer(async (req, res) => {
           }
         }
 
+        // Return format compatible with both standard JSON clients and Vapi voice webhooks
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ reply }));
+        res.end(JSON.stringify({ 
+          reply, 
+          results: [{ toolCallId: "", result: reply }] // Vapi format compatibility
+        }));
 
       } catch (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
