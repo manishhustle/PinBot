@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import http from 'http';
+import fs from 'fs';
+import path from 'path';
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -11,7 +13,7 @@ const supabase = (supabaseUrl && supabaseKey)
 
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
@@ -20,6 +22,21 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Serve frontend chat widget on root route
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
+    try {
+      const filePath = path.join(process.cwd(), 'index.html');
+      const html = fs.readFileSync(filePath, 'utf8');
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end(html);
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'text/plain' });
+      res.end('Error loading chat interface.');
+    }
+    return;
+  }
+
+  // Chat API endpoint
   if (req.method === 'POST' && req.url === '/api/chat') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
@@ -81,8 +98,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  res.writeHead(200, { 'Content-Type': 'text/plain' });
-  res.end('PinBot AI Receptionist is running with OpenRouter and Supabase!\n');
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('Not Found\n');
 });
 
 const PORT = process.env.PORT || 10000;
