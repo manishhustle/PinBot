@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PINBOT - AI Agent Interface</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Background animated elements -->
+        <div class="background">
+            <div class="grid-bg"></div>
+            <div class="particles"></div>
+        </div>
+
+        <!-- Main Interface -->
+        <div class="main-interface">
+            <!-- Top Status Bar -->
+            <div class="status-bar">
+                <div class="status-left">
+                    <div class="logo">
+                        <span class="logo-text">PINBOT</span>
+                        <span class="logo-version">v2.0</span>
+                    </div>
+                    <div class="status-indicators">
+                        <div class="indicator online" title="System Online">
+                            <span class="dot"></span>
+                            <span>ONLINE</span>
+                        </div>
+                        <div class="indicator cpu" title="CPU Usage">
+                            <span class="dot"></span>
+                            <span id="cpu-usage">45%</span>
+                        </div>
+                        <div class="indicator memory" title="Memory Usage">
+                            <span class="dot"></span>
+                            <span id="memory-usage">62%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="status-right">
+                    <div class="time" id="current-time">00:00:00</div>
+                    <div class="date" id="current-date">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Central Hologram Area -->
+            <div class="hologram-container">
+                <!-- Animated Core -->
+                <div class="core">
+                    <div class="core-sphere"></div>
+                    <div class="core-ring ring-1"></div>
+                    <div class="core-ring ring-2"></div>
+                    <div class="core-ring ring-3"></div>
+                </div>
+
+                <!-- Voice Waveform -->
+                <div class="waveform-container" id="waveform">
+                    <div class="waveform-bar" style="height: 20%;"></div>
+                    <div class="waveform-bar" style="height: 35%;"></div>
+                    <div class="waveform-bar" style="height: 50%;"></div>
+                    <div class="waveform-bar" style="height: 65%;"></div>
+                    <div class="waveform-bar" style="height: 55%;"></div>
+                    <div class="waveform-bar" style="height: 40%;"></div>
+                    <div class="waveform-bar" style="height: 30%;"></div>
+                </div>
+
+                <!-- Status Text -->
+                <div class="hologram-text">
+                    <div class="status-text" id="status-text">Awaiting voice command...</div>
+                    <div class="ai-name">PINBOT AI ASSISTANT</div>
+                </div>
+            </div>
+
+            <!-- Command & Control Panel -->
+            <div class="control-panel">
+                <!-- Microphone Button -->
+                <div class="mic-button-container">
+                    <button class="mic-button" id="mic-button">
+                        <span class="mic-icon">🎤</span>
+                        <span class="mic-text">VOICE ACTIVATE</span>
+                        <div class="mic-pulse"></div>
+                    </button>
+                    <div class="listening-indicator" id="listening-indicator">
+                        <span>Listening...</span>
+                    </div>
+                </div>
+
+                <!-- Command Input -->
+                <div class="input-section">
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="command-input" 
+                            class="command-input" 
+                            placeholder="Type command or speak... (e.g., 'Search for AI news' or 'Login to Gmail')"
+                        >
+                        <button class="send-button" id="send-button">
+                            <span>SEND</span>
+                            <span class="arrow">→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="quick-action-btn" data-action="search">
+                        🔍 Search Web
+                    </button>
+                    <button class="quick-action-btn" data-action="login">
+                        🔐 Login
+                    </button>
+                    <button class="quick-action-btn" data-action="automate">
+                        ⚙️ Automate
+                    </button>
+                    <button class="quick-action-btn" data-action="github">
+                        💻 GitHub
+                    </button>
+                </div>
+            </div>
+
+            <!-- Response Terminal -->
+            <div class="response-terminal">
+                <div class="terminal-header">
+                    <span>▼ RESPONSE TERMINAL</span>
+                    <div class="terminal-controls">
+                        <button class="terminal-btn" id="clear-terminal">✕ Clear</button>
+                    </div>
+                </div>
+                <div class="terminal-content" id="terminal-content">
+                    <div class="terminal-line">
+                        <span class="timestamp">[00:00:00]</span>
+                        <span class="prompt">$</span>
+                        <span class="text">PINBOT System initialized...</span>
+                    </div>
+                    <div class="terminal-line">
+                        <span class="timestamp">[00:00:01]</span>
+                        <span class="prompt">$</span>
+                        <span class="text">Waiting for commands...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Panels -->
+            <div class="side-panels">
+                <!-- Left Panel - Tasks -->
+                <div class="side-panel left-panel">
+                    <div class="panel-header">ACTIVE TASKS</div>
+                    <div class="task-list" id="task-list">
+                        <div class="task-item idle">
+                            <span class="task-status">○</span>
+                            <span class="task-name">Ready for commands</span>
+                            <span class="task-progress">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel - System Info -->
+                <div class="side-panel right-panel">
+                    <div class="panel-header">SYSTEM STATUS</div>
+                    <div class="system-info">
+                        <div class="info-item">
+                            <span class="label">MODE:</span>
+                            <span class="value" id="system-mode">STANDBY</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">VOICE:</span>
+                            <span class="value" id="voice-status">READY</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">BROWSER:</span>
+                            <span class="value" id="browser-status">IDLE</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">AI MODEL:</span>
+                            <span class="value">GPT-4</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">UPTIME:</span>
+                            <span class="value" id="uptime">00:00:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div class="notification-toast" id="notification-toast"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
